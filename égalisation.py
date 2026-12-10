@@ -50,7 +50,7 @@ ax[1].axis('off')
 plt.savefig("comparison_images.png", bbox_inches="tight")
 plt.close()
 
-# stats
+# le contraste et la brillance
 c_i = (I.max() - I.min()) / (I.max() + I.min())
 c_s = (S.max() - S.min()) / (S.max() + S.min())
 
@@ -59,3 +59,23 @@ b_s = S.mean()
 
 print(f"Contraste : originale = {c_i}, égalisée = {c_s}")
 print(f"Brillance : originale = {b_i}, égalisée = {b_s}, écart = {abs(b_i - b_s)}")
+
+# l'étirement
+fig, ax = plt.subplots(1, 3, figsize=(10, 4))
+
+s_etirement = (L - 1) / (I.max() - I.min()) * (I - I.min())
+s_etirement = np.round(s_etirement).astype(int)
+nk_etirement = np.bincount(s_etirement.flatten(), minlength=L)
+
+ax[0].bar(range(L), nk)
+ax[0].set_title("Histogramme original")
+
+ax[1].bar(range(L), nk_etirement)
+ax[1].set_title("Histogramme avec étirement")
+
+ax[2].bar(range(L), sk)
+ax[2].set_title("Histogramme égalisée")
+
+plt.tight_layout()
+plt.savefig("histogrammes_etirement_egalisation.png", bbox_inches="tight")
+plt.close()
