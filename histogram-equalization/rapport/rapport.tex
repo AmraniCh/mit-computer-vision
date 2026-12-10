@@ -2,8 +2,6 @@
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-
-\usepackage[T1]{fontenc}
 \usepackage[french]{babel}
 \usepackage[margin=2cm]{geometry}
 \usepackage{amsmath}
@@ -76,7 +74,7 @@ Rabat, Maroc, décembre 2026
 \vspace*{\fill}
 
 \section*{Résumé}
-Ce travail présente un exercice sur l'application de l'égalisation (\textit{Histogram equalization}) sur une image 4 x 4 de 8 niveaux qui a une répartition des niveaux de gris inégale (beaucoup de pixels sombres), on applique une transformation de l'égalisation basée sur l'histogramme cumulé pour rendre l'image plus équilibrée au sens de répartition des niveaux de gris. Ensuite on effectue une comparaison entre le résultat de la transformation et la l'image originale, on utilise des notions de cours comme le contraste de Michelson et la brillance pour la comparaison, ainsi d'appliquer l'étirement (stretching) pour comparer son effet en comparaison au celle de l'égalisation, et à la fin on résume avec quelques avantages et limites observés durant cette étude.
+Ce travail présente un exercice sur l'application de l'égalisation (\textit{Histogram equalization}) sur une image 4 x 4 de 8 niveaux qui a une répartition des niveaux de gris inégale (beaucoup de pixels sombres), on applique une transformation de l'égalisation basée sur l'histogramme cumulé pour rendre l'image plus équilibrée au sens de répartition des niveaux de gris. Ensuite on effectue une comparaison entre le résultat de la transformation et l'image originale, on utilise des notions de cours comme le contraste de Michelson et la brillance pour la comparaison, ainsi d'appliquer l'étirement (stretching) pour comparer son effet en comparaison au celle de l'égalisation, et à la fin on résume avec quelques avantages et limites observés durant cette étude.
 
 \vspace*{\fill}
 \newpage
@@ -283,7 +281,7 @@ ax[1].imshow(S, cmap='gray', vmin=0, vmax=L-1)
 ax[1].set_title('Image égalisée')
 ax[1].axis('off')
 
-plt.savefig("Comparaison_images.png", bbox_inches="tight")
+plt.savefig("comparaison_images.png", bbox_inches="tight")
 plt.close()
 
 # le contraste et la brillance
@@ -406,7 +404,7 @@ B_{\text{égalisée}} = 4.1875
 
 \subsubsection{Interprétation  }
 
-Comme la brillance calcule le moyenne de tous les niveaux de gris, elle donne une aperçu sur le niveau de luminosité de l'image, ici aprés l'égalisation or remarque que la briallance augmente (+1.4), donc aprés la transforamation l'image est plus clair que l'originale.
+Comme la brillance calcule la moyenne de tous les niveaux de gris, elle donne un aperçu sur le niveau de luminosité de l'image, ici après l'égalisation on remarque que la brillance augmente (+1.4), donc après la transformation l'image est plus clair que l'originale.
 
 \subsection{Comparaison avec l'étirement}
 
@@ -439,7 +437,7 @@ l'étirement calculé par le code python (la section commenté avec "étirement"
 
 \begin{itemize}
     \item L'étirement ne fait aucun changement sur l'image originale, car elle déja occupe tout la plage dynamique de 0 à 7, et comme la formule mathématique ne regarde que les $k_{min}$ et $k_{max}$, donc le résultat sera la même.
-    \item Au contraire de l'étirement, l'égalisation regarde la répartition de tous les pixels grace au histogramme cumulé, et donne une meilleure répartition des pixels, dans le cas de cette image on trouve alors que l'égalisation est la bonne méthode.
+    \item Au contraire de l'étirement, l'égalisation regarde la répartition de tous les pixels grâce au histogramme cumulé, et donne une meilleure répartition des pixels, dans le cas de cette image on trouve alors que l'égalisation est la bonne méthode.
 \end{itemize}
 
 
@@ -464,7 +462,7 @@ Les courbes calculer avec le code python, la section du code est également comm
 \begin{itemize}
     \item Les deux niveaux de gris sombres 0 à 3 sont déplacés vers les niveaux les plus élevés, donc on a une répartition plus égalisée.
     \item Certains niveaux de gris dans l'image égalisée sont fusionnés, on a niveau 4 et 5 deviennent 6, 6 et 7 deviennent 7, c'est à cause de l'utilisation de la fonction round qui arrondit les niveaux qui ont un peu de pixels alors ils vont avoir des valeurs proches, de plus, l'image a seulement 8 niveaux qui ne donne pas une grande valeur dans la multiplication $(L - 1) \times h_c(r_k)$.
-    \item On sait que l'objectif idéal de l'égalisation c'est d'avoir une histogramme plat, mais comme on travaille sur des valeurs qui sont discrets et pas continues, la transformation converti les mêmes niveaux de gris ou les gris les plus proches vers un même nouveau niveau de gris, donc l'histogramme finale est pas plat.
+    \item On sait que l'objectif idéal de l'égalisation c'est d'avoir un histogramme plat, mais comme on travaille sur des valeurs qui sont discrets et pas continues, la transformation converti les mêmes niveaux de gris ou les gris les plus proches vers un même nouveau niveau de gris, donc l'histogramme finale est pas plat.
 \end{itemize}
 
 \newpage
