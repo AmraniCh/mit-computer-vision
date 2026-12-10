@@ -1,0 +1,470 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!60!black},
+  numbers=left, numberstyle=\tiny\color{gray},
+  frame=single, rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  breaklines=true, showstringspaces=false,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {À}{{\`A}}1 {ê}{{\^e}}1
+}
+\renewcommand{\lstlistingname}{Listing}
+
+\usepackage{float}
+
+\frenchsetup{StandardItemLabels=true}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+Université Mohammed V de Rabat
+
+Faculté des Sciences de Rabat
+
+\vspace{0.5cm}
+
+Master Informatique et Télécommunications
+
+Option : Informatique et IA appliquée
+
+\vspace{3cm}
+\hrule
+\vspace{0.5cm}
+
+{\LARGE \textbf{Histogram Equalization \\[0.2cm]
+on a Small Grayscale Image}}
+
+\vspace{0.5cm}
+\hrule
+\vspace{1.5cm}
+
+Module : Vision par ordinateur
+
+\vspace{2cm}
+
+Réalisé par : \textbf{EL AMRANI Chakir}
+
+Encadré par : Pr. Ahmed Drissi El Maliani
+
+\vfill
+
+Rabat, Maroc, décembre 2026
+
+\end{titlepage}
+
+\vspace*{\fill}
+
+\section*{Résumé}
+Ce travail présente un exercice sur l'application de l'égalisation (\textit{Histogram equalization}) sur une image 4 x 4 de 8 niveaux qui a une répartition des niveaux de gris inégale (beaucoup de pixels sombres), on applique une transformation de l'égalisation basée sur l'histogramme cumulé pour rendre l'image plus équilibrée au sens de répartition des niveaux de gris. Ensuite on effectue une comparaison entre le résultat de la transformation et la l'image originale, on utilise des notions de cours comme le contraste de Michelson et la brillance pour la comparaison, ainsi d'appliquer l'étirement (stretching) pour comparer son effet en comparaison au celle de l'égalisation, et à la fin on résume avec quelques avantages et limites observés durant cette étude.
+
+\vspace*{\fill}
+\newpage
+
+\tableofcontents
+\newpage
+
+\section*{Données}
+
+Consider the following grayscale image of size 4 × 4, with gray levels in the range [0, 7]:  
+
+\[
+I =
+\begin{bmatrix}
+0 & 0 & 1 & 1 \\
+1 & 2 & 2 & 2 \\
+3 & 3 & 3 & 4 \\
+4 & 5 & 6 & 7
+\end{bmatrix}
+\]
+
+The image contains: 
+
+\begin{itemize}
+    \item Total number of pixels: $n = 16$ 
+    \item Number of gray levels: $L = 8$
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.25\linewidth]{image_originale.png}
+    \caption{Image originale (générée avec \texttt{matrice\_vers\_image.py}).}
+    \label{fig:originale}
+\end{figure}
+
+\section{Calcul}
+
+\subsection{Histogramme}
+
+\[
+h(r_k) = n_k \qquad avec: k = 0, 1, \dots, L-1
+\]
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+         $r_k$&  0&  1&  2&  3&  4&  5&  6& 7\\\hline
+         $n_k$&  2&  3&  3&  3&  2&  1&  1& 1\\ \hline
+    \end{tabular}
+    \caption{Histogramme}
+\end{table}
+
+\subsection{Histogramme normalisé}
+
+\[
+h_n(r_k) = \frac{n_k}{n} = \frac{n_k}{16}  
+\]
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+         $r_k$&  0&  1&  2&  3&  4&  5&  6& 7\\\hline
+         $h_n$&  0.125&  0.1875&  0.1875&  0.1875&  0.125&  0.0625&  0.0625& 0.0625\\ \hline
+    \end{tabular}
+    \caption{Histogramme normalisé}
+\end{table}
+
+
+\subsection{Histogramme cumulé (CDF)}
+
+\[
+h_c(r_k) = \sum_{j=0}^{k} h_n(r_j)  
+\]
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+         $r_k$&  0&  1&  2&  3&  4&  5&  6& 7\\\hline
+         $h_c$&  0.125&  0.3125&  0.5&  0.6875&  0.8125&  0.875&  0.9375& 1\\ \hline
+    \end{tabular}
+    \caption{Histogramme cumulé}
+\end{table}
+
+\subsection{Application de l'égalisation d'histogramme}
+
+\[
+s_k = T(r_k)
+\]
+
+\[
+T(r) = round((L - 1) \times h_c(r)) = round( 7 \times h_c(r))
+\]
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+         $r_k$&  0&  1&  2&  3&  4&  5&  6& 7\\\hline
+         $h_c$&  0.125&  0.3125&  0.5&  0.6875&  0.8125&  0.875&  0.9375& 1\\ \hline
+ $7 \times h_c$& 0.875& 2.1875& 3.5& 4.8125& 5.6875& 6.125& 6.5625&7\\\hline
+ $s_k$& 1& 2& 4& 5& 6& 6& 7&7\\\hline
+    \end{tabular}
+    \caption{tableau de transformation d'égalisation}
+\end{table}
+
+\subsection{Le Mapping Table des niveaux de gris}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{cc}\toprule
+         Niveau originale $r_k$& Nouveau niveau $s_k$\\\midrule
+         0& 1\\
+         1& 2\\
+         2& 4\\
+         3& 5\\
+         4& 6\\
+         5& 6\\
+         6& 7\\
+         7& 7\\ \bottomrule
+    \end{tabular}
+    \caption{Mapping Table des niveaux de gris}
+    \label{tab:mapping-table-graylevel}
+\end{table}
+
+\subsection{Application de la transformation}
+
+
+\[
+I_{originale} =
+\begin{bmatrix}
+0 & 0 & 1 & 1 \\
+1 & 2 & 2 & 2 \\
+3 & 3 & 3 & 4 \\
+4 & 5 & 6 & 7
+\end{bmatrix}
+\]
+
+Image égalisée après la transformation :
+
+\[
+I_{\text{égalisée}} =
+\begin{bmatrix}
+1 & 1 & 2 & 2 \\
+2 & 4 & 4 & 4 \\
+5 & 5 & 5 & 6 \\
+6 & 6 & 7 & 7
+\end{bmatrix}
+\]
+
+\section{Implémentation en python}
+
+\subsection{Le code}
+
+On utilise la bibliotheque numpy pour le calcule des matrices, matplotlib pour générer les images coorespondant :
+
+\begin{lstlisting}[caption={Code d'application l'égalisation}, label={lst:code}]
+import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+I = np.array([
+    [0, 0, 1, 1],
+    [1, 2, 2, 2],
+    [3, 3, 3, 4],
+    [4, 5, 6, 7]
+])
+
+n = I.size
+L = 8
+
+nk = np.bincount(I.flatten())
+
+hn = nk / n
+
+hc = hn.cumsum()
+
+sk = np.round(hc * (L - 1)).astype(int)
+
+S = sk[I]
+
+nk_eq = np.bincount(S.flatten())
+
+# plot
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+ax[0].bar(range(L), nk)
+ax[0].set_title("Histogramme original")
+
+ax[1].bar(range(L), nk_eq)
+ax[1].set_title("Histogramme égalisée")
+
+plt.tight_layout()
+plt.savefig("histogrammes.png", bbox_inches="tight")
+plt.close()
+
+# génération d'image originale et égalisée aprés la transformation
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+ax[0].imshow(I, cmap='gray', vmin=0, vmax=L-1)
+ax[0].set_title('Image originale')
+ax[0].axis('off')
+
+ax[1].imshow(S, cmap='gray', vmin=0, vmax=L-1)
+ax[1].set_title('Image égalisée')
+ax[1].axis('off')
+
+plt.savefig("Comparaison_images.png", bbox_inches="tight")
+plt.close()
+
+# le contraste et la brillance
+c_i = (I.max() - I.min()) / (I.max() + I.min())
+c_s = (S.max() - S.min()) / (S.max() + S.min())
+
+b_i = I.mean()
+b_s = S.mean()
+
+print(f"Contraste : originale = {c_i}, égalisée = {c_s}")
+print(f"Brillance : originale = {b_i}, égalisée = {b_s}, écart = {abs(b_i - b_s)}")
+
+# l'étirement
+fig, ax = plt.subplots(1, 3, figsize=(10, 4))
+
+s_etirement = (L - 1) / (I.max() - I.min()) * (I - I.min())
+s_etirement = np.round(s_etirement).astype(int)
+nk_etirement = np.bincount(s_etirement.flatten(), minlength=L)
+
+ax[0].bar(range(L), nk)
+ax[0].set_title("Histogramme original")
+
+ax[1].bar(range(L), nk_etirement)
+ax[1].set_title("Histogramme avec étirement")
+
+ax[2].bar(range(L), nk_eq)
+ax[2].set_title("Histogramme égalisée")
+
+plt.tight_layout()
+plt.savefig("histogrammes_etirement_egalisation.png", bbox_inches="tight")
+plt.close()
+
+
+# les courbes de transformation de l'étirement et l'égalisation
+r = np.arange(L)
+
+s_lin = (L - 1) / (I.max() - I.min()) * (r - I.min())
+
+fig, ax = plt.subplots(figsize=(5, 5))
+
+ax.plot(r, s_lin, 'o-', label="Étirement")
+ax.step(r, sk, where='post', label="Égalisation")
+ax.plot(r, sk, 'o')
+
+ax.set_xlabel("niveau original $r_k$")
+ax.set_ylabel("nouveau niveau $s_k$")
+
+ax.set_xticks(r)
+ax.set_yticks(r)
+
+ax.grid(alpha=0.3)
+
+ax.legend()
+
+plt.savefig("courbes_transformation.png", bbox_inches="tight")
+plt.close()
+\end{lstlisting}
+
+\subsection{Histogramme originale et égalisée}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{histogrammes.png}
+    \caption{Histogramme originale et égalisée}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Image originale et égalisée}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Comparaison_images.png}
+    \caption{Image originale et égalisée}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\section{Comparaison}
+
+\subsection{Comparaison de contraste}
+
+Calcule de contraste de Michelson:
+
+\[
+C = \frac{max[f(i,j)] - min[f(i,j)]}{max[f(i,j)] + min[f(i,j)]}
+\]
+
+\[
+C_{originale} = \frac{7}{7} = 1
+\]
+
+\[
+C_{\text{égalisé}} = \frac{6}{8} = 0.75
+\]
+
+\subsubsection{Interprétation }
+
+\begin{itemize}
+    \item Le contraste de Michelson diminue car l'image originale contient déja les niveaux extrêmes 0 et 7, et la transformation fait la conversion de noire 0 vers 1 dans l'image égalisée.
+    \item Cette baisse ne veut dire pas que l'image égalisée a un contraste faible, car une limitation du contraste de Michelson il regarde pas la répartition des pixels au milieu.
+\end{itemize}
+
+\subsection{Comparaison de brillance}
+
+\[
+B = \frac{1}{NM} \sum_{i=0}^{N-1} \sum_{j=0}^{M-1} f(i, j)
+\]
+
+\[
+B_{originale} = 2.75
+\]
+
+\[
+B_{\text{égalisée}} = 4.1875
+\]
+
+\[
+\text{L'écart} = abs(B_{originale} - B_{\text{égalisée}}) = 1.4375
+\]
+
+\subsubsection{Interprétation  }
+
+Comme la brillance calcule le moyenne de tous les niveaux de gris, elle donne une aperçu sur le niveau de luminosité de l'image, ici aprés l'égalisation or remarque que la briallance augmente (+1.4), donc aprés la transforamation l'image est plus clair que l'originale.
+
+\subsection{Comparaison avec l'étirement}
+
+\subsubsection{Comparaison des histogrammes }
+
+\[
+s = \frac{L - 1}{k_{max} - k_{min}} (r - {k_{min}})
+\]
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+         $r_k$&  0&  1&  2&  3&  4&  5&  6& 7\\\hline
+         $\text{étirement}$&  0&  1&  2&  3&  4&  5&  6& 7\\\hline
+ $\text{égalisation}$& 1& 2& 4& 5& 6& 6& 7&7\\\hline
+    \end{tabular}
+    \caption{comparaison de l'étirement et l'égalisation}
+    \label{tab:Comparaison_etirement_egalisation}
+\end{table}
+l'étirement calculé par le code python (la section commenté avec "étirement").
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{histogrammes_etirement_egalisation.png}
+    \caption{comparaison de histogrammes de l'étirement et l'égalisation}
+    \label{fig:placeholder}
+\end{figure}
+
+\paragraph{Remarques :}
+
+\begin{itemize}
+    \item L'étirement ne fait aucun changement sur l'image originale, car elle déja occupe tout la plage dynamique de 0 à 7, et comme la formule mathématique ne regarde que les $k_{min}$ et $k_{max}$, donc le résultat sera la même.
+    \item Au contraire de l'étirement, l'égalisation regarde la répartition de tous les pixels grace au histogramme cumulé, et donne une meilleure répartition des pixels, dans le cas de cette image on trouve alors que l'égalisation est la bonne méthode.
+\end{itemize}
+
+
+\subsubsection{Courbes de transformations}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{courbes_transformation.png}
+    \caption{Comparaison des courbes de transformations}
+    \label{fig:placeholder}
+\end{figure}
+Les courbes calculer avec le code python, la section du code est également commentée.
+
+\paragraph{Remarques :}
+
+\begin{itemize}
+    \item Dans notre cas l'image déja occupe tout la plage dynamique alors le résultat de l'étirement c'est même que l'image originale comme on a déja vu, le résultat de l'étirement est toujours donne une courbe linéaire, en revanche l'égalisation donne une courbe non linéaire, on peut alors constater que l'égalisation fait la répartition d'une manière adaptative. 
+\end{itemize}
+
+\subsection{Avantages et Limitations}
+
+\begin{itemize}
+    \item Les deux niveaux de gris sombres 0 à 3 sont déplacés vers les niveaux les plus élevés, donc on a une répartition plus égalisée.
+    \item Certains niveaux de gris dans l'image égalisée sont fusionnés, on a niveau 4 et 5 deviennent 6, 6 et 7 deviennent 7, c'est à cause de l'utilisation de la fonction round qui arrondit les niveaux qui ont un peu de pixels alors ils vont avoir des valeurs proches, de plus, l'image a seulement 8 niveaux qui ne donne pas une grande valeur dans la multiplication $(L - 1) \times h_c(r_k)$.
+    \item On sait que l'objectif idéal de l'égalisation c'est d'avoir une histogramme plat, mais comme on travaille sur des valeurs qui sont discrets et pas continues, la transformation converti les mêmes niveaux de gris ou les gris les plus proches vers un même nouveau niveau de gris, donc l'histogramme finale est pas plat.
+\end{itemize}
+
+\newpage
+
+\section{Conclusion}
+
+Dans cet exercice on a effectué une transformation d'égalisation sur une image 4 x 4 en niveaux de gris, ensuite on a fait une comparaison des histogrammes de l'image originale et égalisée, à l'aide des mesures vus dans le cours (le contraste et la brillance) et une comparaison avec l'effet de l'étirement sur même image, avec conclusion sur l'aspect adaptative de l'égalisation (les courbes de transformation).
+
+Enfin on a discuté quelques avantages et limites de l'égalisation (la fusion des niveaux de gris) surtout dans une image avec une plage dynamique (dynamic range) réduite, dans notre cas on a vu que l'égalisation fait une bonne répartition des niveaux de pixels donc le résultat est une image plus clair.
+
+\end{document}
