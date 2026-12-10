@@ -73,9 +73,34 @@ ax[0].set_title("Histogramme original")
 ax[1].bar(range(L), nk_etirement)
 ax[1].set_title("Histogramme avec étirement")
 
-ax[2].bar(range(L), sk)
+ax[2].bar(range(L), nk_eq)
 ax[2].set_title("Histogramme égalisée")
 
 plt.tight_layout()
 plt.savefig("histogrammes_etirement_egalisation.png", bbox_inches="tight")
+plt.close()
+
+
+# les courbes de transformation de l'étirement et l'égalisation
+r = np.arange(L)
+
+s_lin = (L - 1) / (I.max() - I.min()) * (r - I.min())
+
+fig, ax = plt.subplots(figsize=(5, 5))
+
+ax.plot(r, s_lin, 'o-', label="Étirement")
+ax.step(r, sk, where='post', label="Égalisation")
+ax.plot(r, sk, 'o')
+
+ax.set_xlabel("niveau original $r_k$")
+ax.set_ylabel("nouveau niveau $s_k$")
+
+ax.set_xticks(r)
+ax.set_yticks(r)
+
+ax.grid(alpha=0.3)
+
+ax.legend()
+
+plt.savefig("courbes_transformation.png", bbox_inches="tight")
 plt.close()
