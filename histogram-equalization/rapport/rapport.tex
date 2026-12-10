@@ -27,6 +27,9 @@
 
 \frenchsetup{StandardItemLabels=true}
 
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
 \begin{document}
 
 \begin{titlepage}
@@ -221,9 +224,11 @@ I_{\text{égalisée}} =
 
 \section{Implémentation en python}
 
-\subsection{Le code}
+\subsection{Le code complet}
 
-On utilise la bibliotheque numpy pour le calcule des matrices, matplotlib pour générer les images coorespondant :
+On utilise la bibliothèque numpy pour le calcul des matrices, matplotlib pour générer les images et les histogrammes, voici le code complet pour effectuer l'égalisation, mais aussi le code qui concerne la comparaison (le contraste, ensuite la brillance, et l'application de l'étirement et la génération des courbes de transformations) : 
+
+Le code complet sur GitHub pour faciliter la navigation : \url{https://github.com/AmraniCh/mit-computer-vision}
 
 \begin{lstlisting}[caption={Code d'application l'égalisation}, label={lst:code}]
 import numpy as np
@@ -347,7 +352,7 @@ plt.close()
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\linewidth]{Comparaison_images.png}
+    \includegraphics[width=0.75\linewidth]{comparaison_images.png}
     \caption{Image originale et égalisée}
     \label{fig:placeholder}
 \end{figure}
