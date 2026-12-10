@@ -47,7 +47,7 @@ ax[1].imshow(S, cmap='gray', vmin=0, vmax=L-1)
 ax[1].set_title('Image égalisée')
 ax[1].axis('off')
 
-plt.savefig("comparison_images.png", bbox_inches="tight")
+plt.savefig("comparaison_images.png", bbox_inches="tight")
 plt.close()
 
 # le contraste et la brillance
